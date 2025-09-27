@@ -1,0 +1,1040 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Civici — Report an Issue</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --header-bg: #0b4f8d;
+      --header-text: #ffffff;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+      --radius: 8px;
+      --green: #138808;
+      --light-green-bg: #f0fff0;
+      --orange-border: #ffc107;
+      --blue: #0b4f8d;
+      font-family: Inter, ui-sans-serif, system-ui, Arial;
+    }
+    body {
+      margin: 0;
+      color: #0f172a;
+      background-color: #f5f7fa;
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .logo {
+        font-weight: 700;
+        font-size: 1.6rem;
+        width: 200px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+      justify-content: center;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--header-text);
+      text-decoration: none;
+      padding: 5px 0;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover {
+      color: #add8e6;
+    }
+    .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 200px;
+        justify-content: flex-end;
+    }
+    .language-select-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+    #language-select {
+        background: transparent;
+        color: var(--header-text);
+        border: 1px solid var(--header-text);
+        padding: 7px 25px 7px 10px;
+        border-radius: 6px;
+        appearance: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        outline: none;
+    }
+    .language-select-wrapper::after {
+        content: '▼';
+        font-size: 0.7rem;
+        color: var(--header-text);
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    #language-select option {
+        color: #0f172a;
+        background-color: #fff;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: .3s;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .btn.primary-header {
+        background: var(--green);
+        color: #fff;
+    }
+    .btn.ghost-header {
+        background: transparent;
+        border: 1px solid var(--header-text);
+        color: var(--header-text);
+    }
+    .btn:hover {
+        transform: scale(1.02);
+    }
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .report-page-content {
+        padding: 40px;
+    }
+    .back-link {
+      display: block;
+      margin-bottom: 20px;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+        text-decoration: underline;
+    }
+    .page-title {
+        font-size: 2rem;
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: #1e293b;
+    }
+    .page-subtitle {
+        color: #475569;
+        margin-bottom: 30px;
+    }
+    .issue-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    .section-title {
+        font-size: 1.5rem;
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: var(--blue);
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 5px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #475569;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+        background: var(--card-bg);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        border-color: var(--blue);
+        outline: none;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 30px;
+    }
+    .issue-grid .card {
+        background: var(--light-green-bg);
+    }
+    .issue-grid .card h2 {
+        margin: 0 0 10px;
+        color: var(--green);
+        font-size: 1.3rem;
+    }
+    
+    /* --- GPS DISPLAY AREA STYLES (TOP) --- */
+    .gps-display-area {
+        background: #e6f7ff; 
+        border: 1px solid #b3e0ff;
+        padding: 10px 15px;
+        border-radius: 4px;
+        margin-bottom: 10px; 
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--blue);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 40px;
+        opacity: 0; 
+        transition: opacity 0.3s;
+    }
+    .gps-display-area.active {
+        opacity: 1;
+    }
+    .gps-display-area #overlay-time {
+        font-weight: 400;
+        color: #475569;
+    }
+    /* --- END GPS DISPLAY STYLES --- */
+    
+    /* --- CAMERA/VIDEO CONTAINER STYLES --- */
+    .camera-container {
+        position: relative;
+        height: 350px; 
+        width: 100%;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #000; /* Black background when video is off */
+    }
+
+    /* Video Preview Container now takes up the entire camera area */
+    #video-preview-container {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        border-radius: 6px;
+        display: none; /* Starts hidden */
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Video element fills its container */
+    #video-preview-container video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Ensures video fills container without stretching, but may crop */
+    }
+    
+    /* The hidden video element is still required for high-res capture */
+    #video-capture-source {
+        display: none;
+    }
+    /* --- END CAMERA/VIDEO STYLES --- */
+    
+    .camera-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+    .camera-controls .btn-group {
+        display: flex;
+        gap: 8px;
+    }
+    .photo-count-indicator {
+        font-weight: 600;
+        color: var(--blue);
+        background: #e6f7ff;
+        padding: 6px 10px;
+        border-radius: 4px;
+        border: 1px solid #b3e0ff;
+    }
+    .preview-list-container {
+        border: 1px dashed var(--green);
+        padding: 8px;
+        border-radius: 4px;
+        background: #fff;
+    }
+    .preview-list {
+      min-height: 50px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn.primary {
+        background: var(--green);
+        color: #fff;
+        border: 1px solid var(--green);
+    }
+    .btn.ghost {
+        background: transparent;
+        border: 2px solid var(--orange-border);
+        color: #0f172a;
+        padding: 8px 14px;
+        font-size: 1rem;
+    }
+    .btn.ghost:hover {
+        background-color: #fff8e1;
+        transform: scale(1.02);
+    }
+    #map {
+        height: 350px;
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+    }
+    .map-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+    .map-controls .btn {
+        padding: 8px 14px;
+        font-size: 1rem;
+    }
+    
+    .button-group {
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+        margin-bottom: 30px;
+    }
+
+    .card textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+        background: var(--card-bg);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        margin-top: 15px;
+    }
+
+    /* Style for the new file input area */
+    .attachment-controls {
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      padding: 20px;
+      font-weight: 500;
+      margin-top: 40px;
+      background-color: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+    @media(max-width:900px){
+      .issue-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+        Civici
+    </div>
+    <div class="brand">
+        <nav class="nav-links">
+            <a href="#">Government</a>
+            <a href="#">Services</a>
+            <a href="#">Citizen Portal</a>
+            <a href="#">Departments</a>
+        </nav>
+    </div>
+    <div class="header-controls">
+        <div class="language-select-wrapper">
+            <select id="language-select" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="mr">मराठी (Marathi)</option>
+            </select>
+        </div>
+        <a href="login.html" class="btn primary-header" data-i18n-attr="text">Login</a>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="report-page-content">
+        <a href="index.html" class="back-link">← Back</a>
+        
+        <h1 class="page-title" data-i18n="pageTitle">Report an Issue</h1>
+        <p class="page-subtitle" data-i18n="pageSubtitle">Submit civic complaints with evidence and location details</p>
+        
+        <div class="issue-grid">
+            
+            <div class="form-section">
+                <h2 class="section-title" data-i18n="issueDetails">Issue Details</h2>
+                <form id="report-form">
+                    <div class="form-group">
+                        <label for="issue-title" data-i18n="issueTitleLabel">Issue Title *</label>
+                        <input type="text" id="issue-title" data-i18n-attr="placeholder" data-i18n-val="issueTitlePlaceholder" placeholder="Brief description of the issue">
+                    </div>
+                    <div class="form-group">
+                        <label for="department" data-i18n="departmentLabel">Department *</label>
+                        <select id="department">
+                            <option value="" data-i18n="selectDepartment">Select Department</option>
+                            <option value="municipal" data-i18n="municipal">Municipal Corporation</option>
+                            <option value="police" data-i18n="police">Police Department</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority" data-i18n="priorityLabel">Priority</label>
+                        <select id="priority">
+                            <option value="medium" data-i18n="medium">Medium</option>
+                            <option value="low" data-i18n="low">Low</option>
+                            <option value="high" data-i18n="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description" data-i18n="descriptionLabel">Description *</label>
+                        <textarea id="description" data-i18n-attr="placeholder" data-i18n-val="descriptionPlaceholder" placeholder="Provide details about the issue..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" data-i18n="emailLabel">Email (Optional)</label>
+                        <input type="email" id="email" data-i18n-attr="placeholder" data-i18n-val="emailPlaceholder" placeholder="your.email@example.com">
+                    </div> 
+                    <div class="button-group">
+                        <button class="draft-button btn ghost" type="button" data-i18n="saveDraft">Save Draft</button>
+                        <button id="submit-issue" class="submit-button btn primary" type="submit" data-i18n="submitIssue">Submit Issue</button>
+                    </div>
+                </form>
+            </div>
+
+            <section class="card">
+                <h2 data-i18n="captureEvidence">📷 GPS Camera Evidence</h2>
+                
+                <div id="gps-display-area" class="gps-display-area">
+                    <span id="overlay-status">Waiting for location...</span>
+                    <span id="overlay-time"></span>
+                </div>
+                
+                <div class="camera-container">
+                    
+                    <div id="video-preview-container">
+                         <video id="video-preview" autoplay playsinline></video>
+                    </div>
+                    
+                    <video id="video-capture-source" style="display:none;"></video>
+                </div>
+
+                <canvas id="canvas" style="display:none;"></canvas>
+                
+                <div class="camera-controls">
+                    <span id="photo-count" class="photo-count-indicator">0 Attachments</span>
+                    <div class="btn-group">
+                        <button id="open-camera" class="btn primary" data-i18n="startCameraBtn">Start Camera</button> 
+                        <button id="capture" class="btn ghost" disabled data-i18n="captureBtn">Capture Photo</button>
+                        <button id="stop-camera" class="btn ghost" disabled data-i18n="closeBtn">Close</button>
+                    </div>
+                </div>
+                
+                <div class="preview-list-container">
+                    <div id="preview-list" class="preview-list" data-i18n="noEvidence">No evidence yet</div> 
+                </div>
+
+                <div class="attachment-controls">
+                    <input type="file" id="file-attachment-input" multiple accept="image/*, application/pdf, video/*" style="display: none;">
+                    <button id="browse-attachment-btn" class="btn ghost" type="button" data-i18n="browseAttachmentBtn">Browse Attachment</button>
+                </div>
+                <div class="evidence-controls" style="margin-top:15px; display:flex; gap:10px;">
+                    <button id="upload-evidence" class="btn primary" data-i18n="uploadEvidence">Upload Evidence</button>
+                    <button id="delete-all" class="btn ghost" data-i18n="deleteAll">Delete All</button>
+                </div>
+            </section>
+        </div>
+        
+        <section class="card">
+            <h2 data-i18n="locationVoice">🗺️ Your Location & 🎤 Voice Evidence</h2>
+            <div class="map-controls">
+                <small id="geoloc-status" data-i18n="locationUnknown">Location unknown</small>
+                <button id="btn-geolocate" class="btn primary" data-i18n="locateMe">Locate Me</button>
+            </div>
+            <div id="map"></div>
+
+            <h3 style="margin-top:15px;color:#0b4f8d;font-size:1.1rem;font-weight:600;" data-i18n="voiceRecording">Voice Recording</h3>
+            <div style="display:flex; gap:10px; margin-top:5px;">
+                <button id="start-record" class="btn primary" style="padding: 6px 12px; font-size:0.9rem;" data-i18n="startRecording">Start Recording</button>
+                <button id="stop-record" class="btn ghost" disabled style="padding: 6px 12px; font-size:0.9rem;" data-i18n="stopRecording">Stop</button>
+                <button id="upload-audio" class="btn primary-alt" disabled style="padding: 6px 12px; font-size:0.9rem; background-color:#3498db;" data-i18n="uploadAudio">Upload Audio</button>
+            </div>
+            <audio id="audio-playback" controls style="width:100%;margin-top:10px;display:none"></audio>
+        </section>
+
+    </div>
+  </main>
+
+  <footer data-i18n="footerText">Civici — Secure Reporting for All</footer>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const translations = {
+        en: {
+            pageTitle: "Report an Issue",
+            pageSubtitle: "Submit civic complaints with evidence and location details",
+            footerText: "Civici — Secure Reporting for All",
+            "Login": "Login",
+            issueDetails: "Issue Details",
+            issueTitleLabel: "Issue Title *",
+            issueTitlePlaceholder: "Brief description of the issue",
+            departmentLabel: "Department *",
+            selectDepartment: "Select Department",
+            municipal: "Municipal Corporation",
+            police: "Police Department",
+            priorityLabel: "Priority",
+            medium: "Medium",
+            low: "Low",
+            high: "High",
+            descriptionLabel: "Description *",
+            descriptionPlaceholder: "Provide details about the issue...",
+            emailLabel: "Email (Optional)",
+            emailPlaceholder: "your.email@example.com",
+            saveDraft: "Save Draft",
+            submitIssue: "Submit Issue",
+            startCamera: "Start Camera",
+            openCamera: "Start GPS View",
+            captureEvidence: "📷 GPS Camera Evidence",
+            startCameraBtn: "Start Camera", 
+            captureBtn: "Capture Photo", 
+            closeBtn: "Close",
+            noEvidence: "No evidence yet",
+            // UPDATED: New key
+            browseAttachmentBtn: "Browse Attachment", 
+            uploadEvidence: "Upload Evidence",
+            deleteAll: "Delete All",
+            locationVoice: "🗺️ Your Location & 🎤 Voice Evidence",
+            locationUnknown: "Location unknown",
+            locateMe: "Locate Me",
+            voiceRecording: "Voice Recording",
+            startRecording: "Start Recording",
+            stopRecording: "Stop",
+            uploadAudio: "Upload Audio",
+            photoCount: count => `${count} Attachments` // UPDATED: Changed to Attachments
+        },
+        hi: {
+            pageTitle: "एक मुद्दा रिपोर्ट करें",
+            pageSubtitle: "सबूत और स्थान विवरण के साथ नागरिक शिकायतें जमा करें",
+            footerText: "सिविसी — सभी के लिए सुरक्षित रिपोर्टिंग",
+            "Login": "लॉग इन",
+            issueDetails: "मुद्दे का विवरण",
+            issueTitleLabel: "मुद्दे का शीर्षक *",
+            issueTitlePlaceholder: "मुद्दे का संक्षिप्त विवरण",
+            departmentLabel: "विभाग *",
+            selectDepartment: "विभाग चुनें",
+            municipal: "नगर निगम",
+            police: "पुलिस विभाग",
+            priorityLabel: "प्राथमिकता",
+            medium: "मध्यम",
+            low: "कम",
+            high: "उच्च",
+            descriptionLabel: "विवरण *",
+            descriptionPlaceholder: "मुद्दे के बारे में विवरण प्रदान करें...",
+            emailLabel: "ईमेल (वैकल्पिक)",
+            emailPlaceholder: "आपका.ईमेल@उदाहरण.कॉम",
+            saveDraft: "मसौदा सहेजें",
+            submitIssue: "मुद्दा जमा करें",
+            startCamera: "कैमरा शुरू करें",
+            openCamera: "GPS दृश्य खोलें",
+            captureEvidence: "📷 GPS कैमरा सबूत",
+            startCameraBtn: "कैमरा शुरू करें", 
+            captureBtn: "फोटो कैप्चर करें", 
+            closeBtn: "बंद करें",
+            noEvidence: "अभी तक कोई सबूत नहीं",
+            // UPDATED: New key
+            browseAttachmentBtn: "अटैचमेंट ब्राउज़ करें", 
+            uploadEvidence: "सबूत अपलोड करें",
+            deleteAll: "सभी हटाएँ",
+            locationVoice: "🗺️ आपका स्थान और 🎤 वॉयस साक्ष्य",
+            locationUnknown: "स्थान अज्ञात",
+            locateMe: "मुझे ढूंढो",
+            voiceRecording: "वॉयस रिकॉर्डिंग",
+            startRecording: "रिकॉर्डिंग शुरू करें",
+            stopRecording: "बंद करो",
+            uploadAudio: "ऑडियो अपलोड करें",
+            photoCount: count => `${count} अटैचमेंट` // UPDATED: Changed to Attachments
+        },
+        mr: {
+            pageTitle: "समस्या नोंदवा",
+            pageSubtitle: "पुराव्या आणि ठिकाणासह नागरी तक्रारी सादर करा",
+            footerText: "सिविसी — सर्वांसाठी सुरक्षित अहवाल",
+            "Login": "लॉगिन करा",
+            issueDetails: "समस्येचे तपशील",
+            issueTitleLabel: "समस्येचे शीर्षक *",
+            issueTitlePlaceholder: "समस्येचे संक्षिप्त वर्णन",
+            departmentLabel: "विभाग *",
+            selectDepartment: "विभाग निवडा",
+            municipal: "महानगरपालिका",
+            police: "पोलीस विभाग",
+            priorityLabel: "प्राधान्य",
+            medium: "मध्यम",
+            low: "कमी",
+            high: "उच्च",
+            descriptionLabel: "वर्णन *",
+            descriptionPlaceholder: "समस्येबद्दल तपशील द्या...",
+            emailLabel: "ईमेल (पर्यायी)",
+            emailPlaceholder: "तुमचा.ईमेल@उदाहरण.कॉम",
+            saveDraft: "मसुदा जतन करा",
+            submitIssue: "समस्या सबमिट करा",
+            startCamera: "कॅमेरा सुरू करा",
+            openCamera: "GPS दृश्य उघडा",
+            captureEvidence: "📷 GPS कॅमेरा पुरावा",
+            startCameraBtn: "कॅमेरा सुरू करा", 
+            captureBtn: "फोटो कॅप्चर करा", 
+            closeBtn: "बंद करा",
+            noEvidence: "अद्याप कोणताही पुरावा नाही",
+            // UPDATED: New key
+            browseAttachmentBtn: "अटॅचमेंट ब्राउझ करा", 
+            uploadEvidence: "पुरावा अपलोड करा",
+            deleteAll: "सर्व हटवा",
+            locationVoice: "🗺️ तुमचे स्थान आणि 🎤 व्हॉइस पुरावा",
+            locationUnknown: "स्थान अज्ञात",
+            locateMe: "मला शोधा",
+            voiceRecording: "व्हॉइस रेकॉर्डिंग",
+            startRecording: "रेकॉर्डिंग सुरू करा",
+            stopRecording: "थांबा",
+            uploadAudio: "ऑडिओ अपलोड करा",
+            photoCount: count => `${count} अटॅचमेंट` // UPDATED: Changed to Attachments
+        }
+    };
+
+    function generateUniqueId() {
+        const now = new Date();
+        const datePart = now.getFullYear().toString() + 
+                        (now.getMonth() + 1).toString().padStart(2, '0') + 
+                        now.getDate().toString().padStart(2, '0');
+        const timePart = now.getHours().toString().padStart(2, '0') + 
+                        now.getMinutes().toString().padStart(2, '0') + 
+                        now.getSeconds().toString().padStart(2, '0');
+        const randomPart = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        return `EVID-${datePart}${timePart}-${randomPart}`;
+    }
+    
+    function changeLanguage(lang) {
+        const currentLang = translations[lang];
+        if (!currentLang) return;
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            if (currentLang[key]) {
+                element.textContent = currentLang[key];
+            }
+        });
+        document.querySelectorAll('[data-i18n-attr]').forEach(element => {
+            const attr = element.getAttribute('data-i18n-attr');
+            const key = element.getAttribute('data-i18n-val') || element.textContent;
+            if (attr === 'text') {
+                 const textKey = "Login";
+                 if (currentLang[textKey]) {
+                    element.textContent = currentLang[textKey];
+                 }
+            } else if (currentLang[key]) {
+                element.setAttribute(attr, currentLang[key]);
+            }
+        });
+        renderPreview();
+    }
+    
+    // Global state variables
+    let stream = null;
+    let currentCoords = null; 
+    let locationUpdateInterval = null;
+
+    // Video elements
+    const videoPreview = document.getElementById('video-preview');
+    const videoCaptureSource = document.getElementById('video-capture-source');
+    const videoPreviewContainer = document.getElementById('video-preview-container');
+
+    const canvas = document.getElementById('canvas');
+    const previewList = document.getElementById('preview-list');
+    const photoCountIndicator = document.getElementById('photo-count');
+    // pendingEvidence will now hold objects for both photos (dataURL) and files (file object)
+    let pendingEvidence = []; 
+    let browsedFiles = []; // Array to store actual File objects for upload
+
+    const openCamButton = document.getElementById('open-camera');
+    const captureButton = document.getElementById('capture');
+    const stopCamButton = document.getElementById('stop-camera');
+    
+    // New elements for file browsing
+    const fileAttachmentInput = document.getElementById('file-attachment-input');
+    const browseAttachmentBtn = document.getElementById('browse-attachment-btn');
+
+    // Targets the GPS display area above the camera container
+    const gpsDisplayArea = document.getElementById('gps-display-area'); 
+    const overlayStatus = document.getElementById('overlay-status');
+    const overlayTime = document.getElementById('overlay-time');
+
+    // Attach event listener for the new browse button
+    browseAttachmentBtn.onclick = () => fileAttachmentInput.click();
+
+    // Handle file selection from the browse input
+    fileAttachmentInput.onchange = (event) => {
+        if (event.target.files.length > 0) {
+            for (const file of event.target.files) {
+                const uniqueId = generateUniqueId();
+                // Store file object and a reference in pendingEvidence
+                pendingEvidence.push({ 
+                    id: uniqueId, 
+                    fileName: file.name, 
+                    type: file.type, 
+                    file: file,
+                    isFile: true 
+                });
+            }
+            // Clear the input value so the same file can be selected again
+            event.target.value = null; 
+            renderPreview();
+        }
+    };
+    
+    // Function to continuously update location and timestamp on the display area
+    function updateOverlay() {
+        if (currentCoords) {
+            const date = new Date();
+            const timeStr = date.toLocaleTimeString();
+            const dateStr = date.toLocaleDateString();
+            
+            overlayStatus.innerHTML = `📍 GPS: ${currentCoords.lat.toFixed(6)}, ${currentCoords.lon.toFixed(6)}`;
+            overlayTime.textContent = `⏱️ ${dateStr} ${timeStr}`;
+            
+            gpsDisplayArea.classList.add('active'); 
+            
+            if(stream) {
+                 captureButton.disabled = false;
+            }
+        } else {
+            overlayStatus.textContent = "Waiting for location...";
+            overlayTime.textContent = "";
+            gpsDisplayArea.classList.remove('active'); 
+            captureButton.disabled = true; 
+        }
+    }
+    
+    function getInitialLocation() {
+        if (!navigator.geolocation) {
+            document.getElementById('geoloc-status').textContent = "Geolocation not supported.";
+            return;
+        }
+        
+        const locStatusElement = document.getElementById('geoloc-status');
+        locStatusElement.textContent = "Locating...";
+        
+        navigator.geolocation.getCurrentPosition(pos => {
+            currentCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+            const latLng = [currentCoords.lat, currentCoords.lon];
+            
+            // 1. Update main location text and map view (below the card)
+            locStatusElement.textContent = `Location: ${currentCoords.lat.toFixed(5)}, ${currentCoords.lon.toFixed(5)}`;
+            map.setView(latLng, 15);
+            if (marker) marker.remove();
+            marker = L.marker(latLng).addTo(map).bindPopup("📍 Evidence Location").openPopup();
+            
+            updateOverlay(); 
+            
+        }, err => {
+            locStatusElement.textContent = "Location Error: " + err.message;
+            currentCoords = null;
+            updateOverlay(); 
+        });
+    }
+
+    function toggleCameraUI(showView) {
+        if (showView) {
+            videoPreviewContainer.style.display = 'block'; 
+            stopCamButton.disabled = false;
+            openCamButton.style.display = 'none';
+            captureButton.disabled = !currentCoords;
+            if (currentCoords) gpsDisplayArea.classList.add('active'); 
+        } else {
+            videoPreviewContainer.style.display = 'none';
+            captureButton.disabled = true;
+            stopCamButton.disabled = true;
+            openCamButton.style.display = 'inline-block';
+            gpsDisplayArea.classList.remove('active'); 
+        }
+    }
+    
+    // Optimized camera opening logic for responsiveness
+    const openCameraLogic = async () => {
+      if (stream) return;
+      try {
+        // Request video stream with environment (back) camera preference
+        const mediaStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+        stream = mediaStream;
+        
+        videoPreview.srcObject = stream;
+        videoCaptureSource.srcObject = stream;
+        
+        // UI change only happens after stream is successfully acquired
+        toggleCameraUI(true);
+        
+        if (locationUpdateInterval) clearInterval(locationUpdateInterval);
+        locationUpdateInterval = setInterval(updateOverlay, 1000); 
+        
+        if (!currentCoords) {
+            getInitialLocation(); 
+        }
+        updateOverlay(); 
+        
+      } catch (e) {
+        alert("Camera error: " + e.message + ". Make sure you grant camera access.");
+        toggleCameraUI(false);
+      }
+    };
+    openCamButton.onclick = openCameraLogic;
+
+    document.getElementById('capture').onclick = () => {
+      if (!stream || !currentCoords) {
+        alert("Camera not ready or waiting for GPS lock.");
+        return;
+      }
+      
+      canvas.width = videoCaptureSource.videoWidth;
+      canvas.height = videoCaptureSource.videoHeight;
+      const ctx = canvas.getContext('2d');
+      
+      // Draw the video frame
+      ctx.drawImage(videoCaptureSource, 0, 0, canvas.width, canvas.height);
+      
+      // Save the image
+      const dataURL = canvas.toDataURL("image/jpeg", 0.9);
+      
+      const uniqueId = generateUniqueId();
+      // Store as a captured photo
+      pendingEvidence.push({ 
+          id: uniqueId, 
+          dataURL: dataURL, 
+          type: 'image/jpeg', 
+          isFile: false 
+      });
+
+      renderPreview();
+    };
+    
+    // Optimized camera closing logic for quick response
+    document.getElementById('stop-camera').onclick = () => {
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            videoPreview.srcObject = null;
+            videoCaptureSource.srcObject = null;
+            stream = null;
+            
+            if (locationUpdateInterval) clearInterval(locationUpdateInterval);
+            
+            // UI change is executed immediately
+            toggleCameraUI(false);
+        }
+    };
+    
+    function getFileIcon(type) {
+        if (type.startsWith('image/')) return '🖼️';
+        if (type.startsWith('video/')) return '🎬';
+        if (type.includes('pdf')) return '📄';
+        return '📎';
+    }
+
+    function renderPreview() {
+      const currentLangKey = document.getElementById('language-select').value;
+      const currentLang = translations[currentLangKey];
+      const count = pendingEvidence.length;
+      photoCountIndicator.textContent = currentLang.photoCount(count);
+      previewList.innerHTML = "";
+      const noEvidenceText = currentLang.noEvidence;
+      
+      if (count === 0) {
+        previewList.textContent = noEvidenceText;
+        previewList.style.textAlign = 'center';
+      } else {
+        previewList.style.textAlign = 'left';
+        pendingEvidence.forEach((evidenceItem, idx) => {
+            const container = document.createElement("div");
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.alignItems = 'center';
+            container.style.marginBottom = '5px';
+            container.style.maxWidth = '100px';
+
+            const preview = document.createElement(evidenceItem.isFile ? "div" : "img");
+            
+            if (evidenceItem.isFile) {
+                // Handle file attachments (show icon/name)
+                preview.textContent = getFileIcon(evidenceItem.type);
+                preview.style.display = 'flex';
+                preview.style.justifyContent = 'center';
+                preview.style.alignItems = 'center';
+                preview.style.fontSize = '24px';
+                preview.style.backgroundColor = '#f0f0f0';
+                preview.style.width = '80px';
+                preview.style.height = '50px';
+            } else {
+                // Handle captured photos (show thumbnail)
+                preview.src = evidenceItem.dataURL;
+                preview.style.objectFit = 'cover';
+                preview.style.width = '80px';
+                preview.style.height = '50px';
+            }
+
+            preview.style.marginBottom = '3px';
+            preview.style.borderRadius = '6px';
+            preview.style.border = '1px solid #eee';
+            preview.style.cursor = 'pointer';
+
+            const idLabel = document.createElement("div");
+            const displayName = evidenceItem.isFile ? evidenceItem.fileName : evidenceItem.id;
+            idLabel.textContent = displayName;
+            idLabel.style.fontSize = '0.7rem';
+            idLabel.style.color = '#475569';
+            idLabel.title = displayName;
+            idLabel.style.maxWidth = '80px';
+            idLabel.style.overflow = 'hidden';
+            idLabel.style.whiteSpace = 'nowrap';
+            idLabel.style.textOverflow = 'ellipsis';
+            
+            preview.onclick = () => {
+                const confirmMsg = `Remove attachment: ${displayName}?`;
+                if (confirm(confirmMsg)) {
+                    pendingEvidence.splice(idx, 1);
+                    renderPreview();
+                }
+            };
+            
+            container.appendChild(preview);
+            container.appendChild(idLabel);
+            previewList.appendChild(container);
+        });
+      }
+    }
+    
+    document.getElementById('upload-evidence').onclick = () => {
+      if (pendingEvidence.length === 0) {
+        alert("No evidence to upload");
+        return;
+      }
+      
+      const photoCount = pendingEvidence.filter(e => !e.isFile).length;
+      const fileCount = pendingEvidence.filter(e => e.isFile).length;
+
+      alert(`Evidence uploaded (demo). Total attachments: ${pendingEvidence.length}.\n\nCaptured Photos: ${photoCount}\nBrowsed Files: ${fileCount}`);
+      
+      pendingEvidence = [];
+      renderPreview();
+    };
+
+    document.getElementById('delete-all').onclick = () => {
+      if (confirm("Delete all attachments (captured photos and browsed files)?")) {
+        pendingEvidence = [];
+        renderPreview();
+      }
+    };
+
+
+    // Main Map Initialization (The one below the camera card - this remains)
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap'}).addTo(map);
+    let marker = null;
+    setTimeout(() => {
+        map.invalidateSize();
+    }, 100);
+    
+    document.getElementById('btn-geolocate').onclick = getInitialLocation;
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('language-select').value = 'en';
+        changeLanguage('en');
+        toggleCameraUI(false);
+        getInitialLocation(); 
+    });
+
+
+    let mediaRecorder, audioChunks = [];
+    const startBtn = document.getElementById('start-record');
+    const stopBtn = document.getElementById('stop-record');
+    const uploadBtn = document.getElementById('upload-audio');
+    const audioPlayback = document.getElementById('audio-playback');
+    startBtn.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, {type: 'audio/webm'});
+          const url = URL.createObjectURL(blob);
+          audioPlayback.src = url;
+          audioPlayback.style.display = "block";
+          uploadBtn.disabled = false;
+        };
+        mediaRecorder.start();
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      } catch (e) {
+        alert("Mic error: " + e.message);
+      }
+    };
+    stopBtn.onclick = () => {
+      mediaRecorder.stop();
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    };
+    uploadBtn.onclick = () => {
+      alert("Voice evidence uploaded (demo). File size: " + audioChunks.reduce((s, ch) => s + ch.size, 0) + " bytes");
+      uploadBtn.disabled = true;
+    };
+  </script>
+</body>
+</html>

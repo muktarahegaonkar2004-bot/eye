@@ -1,0 +1,249 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="report.title">Report an Issue</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxQkK9FjG6y5B77S2zO2x1v1v96R5n+3G4/K2b4m4="
+        crossorigin=""/>
+    <meta name="mapbox-token" content="">
+    <style>
+        /* Map */
+        #map {
+          width: 100%;
+          height: 350px;
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          margin-top:.5rem;
+        }
+
+        /* Camera */
+        /* Applying new card styles to existing classes/IDs */
+        .camera-card {
+          margin-top: 1rem;
+          padding: 1rem;
+        }
+        .capture-box video, /* Use existing .capture-box for video style */
+        .capture-box canvas { /* Use existing .capture-box for canvas style */
+          width: 100%;
+          max-height: 240px;
+          border-radius: 6px;
+          background: #000;
+          display: block;
+        }
+        .camera-controls { /* Use existing .camera-controls for button group */
+          margin-top: 8px;
+          display: flex;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+        /* New list/description styles */
+        .preview-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 8px;
+          min-height: 50px;
+        }
+        .preview-list img {
+          width: 90px;
+          height: 70px;
+          object-fit: cover;
+          border: 2px solid #ddd;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: transform 0.2s ease;
+        }
+        .preview-list img:hover {
+          transform: scale(1.05);
+          border-color: #999;
+        }
+        #evidence-desc {
+          width: 100%;
+          margin-top: 8px;
+          padding: 8px;
+          min-height: 60px;
+          border-radius: 4px;
+          border: 1px solid #ccc;
+          resize: vertical;
+        }
+        .evidence-controls {
+          margin-top: 8px;
+          display: flex;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Civici</div>
+        <nav>
+            <ul>
+                <li><a href="#" data-i18n="nav.government">Government</a></li>
+                <li><a href="#" data-i18n="nav.services">Services</a></li>
+                <li><a href="#" data-i18n="nav.citizenPortal">Citizen Portal</a></li>
+                <li><a href="#" data-i18n="nav.departments">Departments</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <select class="language">
+                <option value="en" selected>English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+            </select>
+            <a href="#" class="login-button" data-i18n="header.login">Login</a>
+        </div>
+    </header>
+
+    <main class="report-page">
+        <a href="index.html" class="back-link" data-i18n="report.back">← Back</a>
+        <h1 data-i18n="report.title">Report an Issue</h1>
+        <p data-i18n="report.description">Submit civic complaints with evidence and location details</p>
+        
+        <div class="form-grid">
+            <div class="form-section">
+                <h3 data-i18n="report.issueDetailsTitle">Issue Details</h3>
+                <div class="form-group">
+                    <label for="issue-title" data-i18n="report.issueTitle">Issue Title *</label>
+                    <input type="text" id="issue-title" placeholder="Brief description of the issue">
+                </div>
+                <div class="form-group">
+                    <label for="department" data-i18n="report.department">Department *</label>
+                    <select id="department">
+                        <option value="" data-i18n="report.selectDepartment">Select Department</option>
+                        <option data-i18n="footer.municipal">Municipal Corporation</option>
+                        <option data-i18n="footer.police">Police Department</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="priority" data-i18n="report.priority">Priority</label>
+                    <select id="priority">
+                        <option data-i18n="report.medium">Medium</option>
+                        <option data-i18n="report.low">Low</option>
+                        <option data-i18n="report.high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description" data-i18n="report.descriptionLabel">Description *</label>
+                    <textarea id="description" placeholder="Provide details about the issue..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" data-i18n="report.email">Email (Optional)</label>
+                    <input type="email" id="email" placeholder="your.email@example.com">
+                </div>
+
+                <div class="button-group">
+                    <button class="draft-button" data-i18n="report.saveDraft">Save Draft</button>
+                    <button id="submit-issue" class="submit-button" data-i18n="report.submitIssue">Submit Issue</button>
+                </div>
+            </div>
+
+            <div class="evidence-section">
+                
+                <section class="card camera-card">
+                    <h3 data-i18n="report.evidenceTitle">📷 Capture Evidence</h3>
+                    <div id="camera-location-text" class="camera-location" aria-live="polite">Location: --</div>
+                    
+                    <video id="video-stream" autoplay class="camera-preview" style="display:none" playsinline></video>
+                    <canvas id="canvas-photo" style="display: none;"></canvas>
+                    <p id="camera-status" data-i18n="report.startCamera">Start Camera</p>
+                    <div id="captured-photo-preview" class="captured-photo-display" aria-live="polite"></div>
+                    
+                    <div class="camera-controls" role="group" aria-label="Camera controls">
+                        <button id="start-camera-btn" class="btn primary" type="button" data-i18n="report.startCameraBtn">Open Camera</button>
+                        <button id="capture-photo-btn" class="btn ghost" type="button" style="display: none;" data-i18n="report.takePhoto">Capture</button>
+                        <button id="retake-photo-btn" class="btn ghost" type="button" style="display: none;" data-i18n="report.retakePhoto">Close</button>
+                        <button id="start-record-btn" class="btn primary" type="button" style="display:none;">Start Video</button>
+                        <button id="stop-record-btn" class="btn ghost" type="button" style="display:none;">Stop Video</button>
+                    </div>
+
+                    <div id="preview-list" class="preview-list">No evidence yet</div>
+                    <textarea id="evidence-desc" placeholder="Add description about captured evidence..."></textarea>
+                    
+                </section>
+                <div class="drag-drop-box" id="drop-zone" role="region" aria-label="File upload">
+                    <p data-i18n="report.dragDrop">Drag and drop files here or</p>
+                    <label for="file-upload" class="browse-button" data-i18n="report.browseFiles">Browse Files</label>
+                    <input type="file" id="file-upload" accept="image/*,video/*,application/pdf" multiple style="display: none;">
+                    <p data-i18n="report.supported">Supported: JPG, PNG, MP4, PDF</p>
+                    <div id="file-list" class="file-list" aria-live="polite"></div>
+                </div>
+                 <section class="card">
+                    <h3 data-i18n="report.locationTitle">🗺️ Your Location </h3>
+                    <div class="map-controls">
+                        <small id="geoloc-status">Location unknown</small>
+                        <button id="btn-geolocate" class="btn primary">Locate Me</button>
+                    </div>
+                    <div id="map"></div>
+                </section>
+                
+                <section class="card" style="margin-top: 1rem;">
+                    <h3>🎤 Voice Recording</h3>
+                    <div style="margin-top:10px;">
+                        <button id="start-record" class="btn primary">Start Recording</button>
+                        <button id="stop-record" class="btn ghost" disabled>Stop</button>
+                        <button id="upload-audio" class="btn primary-alt" disabled>Upload Audio</button>
+                    </div>
+                    <audio id="audio-playback" controls style="width:100%;margin-top:10px;display:none"></audio>
+                </section>
+            </div>
+        </div>
+    </main>
+                </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="footer-section">
+            <div class="footer-logo">
+                <div class="logo">Civici</div>
+                <p data-i18n="footer.tagline">Where every voice becomes action.</p>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.servicesTitle">Government Services</h3>
+                <ul>
+                    <li><a href="#" data-i18n="footer.fileComplaint">File Complaint</a></li>
+                    <li><a href="#" data-i18n="footer.trackStatus">Track Status</a></li>
+                    <li><a href="#" data-i18n="footer.publicGrievances">Public Grievances</a></li>
+                    <li><a href="#" data-i18n="footer.rti">RTI Applications</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.departmentsTitle">Departments</h3>
+                <ul>
+                    <li data-i18n="footer.municipal">Municipal Corporation</li>
+                    <li data-i18n="footer.police">Police Department</li>
+                    <li data-i18n="footer.publicWorks">Public Works</li>
+                    <li data-i18n="footer.health">Health Services</li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.emergencyTitle">Emergency Contact</h3>
+                <ul>
+                    <li><span data-i18n="footer.police">Police</span>: <strong>100</strong></li>
+                    <li><span data-i18n="footer.fire">Fire</span>: <strong>101</strong></li>
+                    <li><span data-i18n="footer.ambulance">Ambulance</span>: <strong>108</strong></li>
+                    <li><span data-i18n="footer.helpline">Helpline</span>: <strong>1077</strong></li>
+                    <li><a href="mailto:grievances@gov.in">grievances@gov.in</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="initiative" data-i18n="footer.initiative">
+                Government of India | Digital India Initiative
+            </div>
+            <div class="copyright" data-i18n="footer.copyright">
+                © 2024 Civici Platform. Serving citizens with transparency, efficiency, and accountability.
+            </div>
+        </div>
+    </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20n9x2h92u5e33d3623d387532d04a63116d4c6791b86e09349c25678453123b3"
+        crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+</html>

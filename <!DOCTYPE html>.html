@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fira+Code:wght@300..700&family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,1..." rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <title>Track Issues</title>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="header">
+        <nav class="container nav-bar">
+          <a class="logo" href="#">Issue Tracker</a>
+        </nav>
+      </header>
+      <main class="container main-content">
+        <div class="content-wrapper">
+          <div class="search-section">
+            <h1 class="page-title">Track your issues</h1>
+            <p class="page-description">Enter the email you used to report the issue to track its status.</p>
+            <div class="search-card">
+              <div class="card-header">
+                <h3 class="card-title">Search for Issues</h3>
+              </div>
+              <div class="card-content">
+                <div class="form-field">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" id="email" class="form-input" placeholder="Enter your email address..." />
+                </div>
+                <div class="button-container">
+                  <button id="search-button" class="search-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                    Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div id="loading-state" class="loading-state">
+            <p>Loading issues...</p>
+          </div>
+
+          <div id="no-issues-state" class="no-issues-state hidden">
+            <div class="no-issues-card">
+              <div class="no-issues-content">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="no-issues-icon"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                <h3 class="no-issues-title">No issues found</h3>
+                <p class="no-issues-description">We couldn't find any issues associated with this email. Please try a different email or report a new issue.</p>
+                <a href="/report-issue">
+                  <button class="report-button">Report a New Issue</button>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div id="issues-grid" class="issues-grid"></div>
+
+        </div>
+      </main>
+      <footer class="footer">
+        <div class="container footer-content">
+          <p>© 2024 Issue Tracker. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="home.title">Digital Citizen Services</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Civici</div>
+        <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">☰</button>
+        <nav id="primary-nav" class="nav-menu" aria-label="Primary navigation">
+            <ul>
+                <li><a href="#">Government</a></li>
+                <li><a href="#">Services</a></li>
+                <li><a href="#">Citizen Portal</a></li>
+                <li><a href="#">Departments</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <select class="language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="ta">தமிழ்</option>
+            </select>
+            
+            <a href="#" class="login-button">Login</a>
+        </div>
+    </header>
+    <main class="home-page">
+        <section class="citizen-services-section fade-in-section">
+            <h1 class="section-title" data-i18n="home.title">Digital Citizen Services</h1>
+            <p class="section-description" data-i18n="footer.tagline">Where every voice becomes action...</p>
+            <div class="card-container">
+                <div class="card report-issue-card">
+                    <h2><a href="report.html" data-i18n="home.reportIssue">Report an Issue</a></h2>
+                    <p data-i18n="home.reportDesc">Submit civic complaints with evidence</p>
+                </div>
+                <div class="card track-status-card">
+                    <h2><a href="track_status.html" data-i18n="home.trackStatus">Track Status</a></h2>
+                    <p data-i18n="home.trackDesc">Monitor your reported issues</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="footer-section">
+            <div class="footer-logo">
+                <div class="logo">Civici</div>
+                <h2><p data-i18n="footer.tagline"> Where every voice becomes action...  </p></h2>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.servicesTitle">Government Services</h3>
+                <ul>
+
+                    <li><a href="#" data-i18n="footer.fileComplaint">File Complaint</a></li>
+                    <li><a href="#" data-i18n="footer.trackStatus">Track Status</a></li>
+                    <li><a href="#" data-i18n="footer.publicGrievances">Public Grievances</a></li>
+                    <li><a href="#" data-i18n="footer.rti">RTI Applications</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.departmentsTitle">Departments</h3>
+                <ul>
+                    <li data-i18n="footer.municipal">Municipal Corporation</li>
+                    <li data-i18n="footer.police">Police Department</li>
+                    <li data-i18n="footer.publicWorks">Public Works</li>
+                    <li data-i18n="footer.health">Health Services</li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h3 data-i18n="footer.emergencyTitle">Emergency Contact</h3>
+                <ul>
+                    <li><span data-i18n="footer.police">Police</span>: <strong>100</strong></li>
+                    <li><span data-i18n="footer.fire">Fire</span>: <strong>101</strong></li>
+                    <li><span data-i18n="footer.ambulance">Ambulance</span>: <strong>108</strong></li>
+                    <li><span data-i18n="footer.helpline">Helpline</span>: <strong>1077</strong></li>
+                    <li><a href="mailto:grievances@gov.in">grievances@gov.in</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="initiative" data-i18n="footer.initiative">
+                Government of India | Digital India Initiative
+            </div>
+            <div class="copyright" data-i18n="footer.copyright">
+                © 2024 Civici Platform. Serving citizens with transparency, efficiency, and accountability.
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
